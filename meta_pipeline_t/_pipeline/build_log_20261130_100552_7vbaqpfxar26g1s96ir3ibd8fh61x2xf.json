@@ -1,0 +1,51 @@
+{
+  "timestamp": "20261130_100552",
+  "hash": "7vbaqpfxar26g1s96ir3ibd8fh61x2xf",
+  "out_path": "/nix/store/7vbaqpfxar26g1s96ir3ibd8fh61x2xf-pipeline_output",
+  "duration": 5.7863,
+  "nodes": [
+{
+  "node": "etl.raw",
+  "path": "/nix/store/7vbaqpfxar26g1s96ir3ibd8fh61x2xf-pipeline_output/etl.raw/artifact",
+  "hash": "etl.raw",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.4474,
+  "source": "10"
+},
+{
+  "node": "etl.clean",
+  "path": "/nix/store/7vbaqpfxar26g1s96ir3ibd8fh61x2xf-pipeline_output/etl.clean/artifact",
+  "hash": "etl.clean",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": ["etl.raw"],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.3233,
+  "source": "(etl.raw + 2)"
+},
+{
+  "node": "stats.total",
+  "path": "/nix/store/7vbaqpfxar26g1s96ir3ibd8fh61x2xf-pipeline_output/stats.total/artifact",
+  "hash": "stats.total",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": ["etl.clean"],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.2024,
+  "source": "(etl.clean * 3)"
+}
+],
+  "pipeline": "meta"
+}

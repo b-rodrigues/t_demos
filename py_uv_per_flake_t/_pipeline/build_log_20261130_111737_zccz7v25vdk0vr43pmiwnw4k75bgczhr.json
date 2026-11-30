@@ -1,0 +1,79 @@
+{
+  "timestamp": "20261130_111737",
+  "hash": "zccz7v25vdk0vr43pmiwnw4k75bgczhr",
+  "out_path": "/nix/store/zccz7v25vdk0vr43pmiwnw4k75bgczhr-pipeline_output",
+  "duration": 12.4791,
+  "nodes": [
+{
+  "node": "a",
+  "path": "/nix/store/zccz7v25vdk0vr43pmiwnw4k75bgczhr-pipeline_output/a/artifact",
+  "hash": "a",
+  "runtime": "Python",
+  "serializer": "json",
+  "class": "float",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 1.7308,
+  "source": "import pandas as pd\n      df = pd.read_csv(\"data/scores.csv\")\n      float(df[\"score\"].mean())"
+},
+{
+  "node": "b",
+  "path": "/nix/store/zccz7v25vdk0vr43pmiwnw4k75bgczhr-pipeline_output/b/artifact",
+  "hash": "b",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 1.7222,
+  "source": "sum([1, 2, 3, 4, 5])"
+},
+{
+  "node": "c",
+  "path": "/nix/store/zccz7v25vdk0vr43pmiwnw4k75bgczhr-pipeline_output/c/artifact",
+  "hash": "c",
+  "runtime": "R",
+  "serializer": "json",
+  "class": "numeric",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 1.7045,
+  "source": "mean(mtcars$mpg)"
+},
+{
+  "node": "d",
+  "path": "/nix/store/zccz7v25vdk0vr43pmiwnw4k75bgczhr-pipeline_output/d/artifact",
+  "hash": "d",
+  "runtime": "Julia",
+  "serializer": "json",
+  "class": "Float64",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 1.6849,
+  "source": "sum([1, 2, 3, 4, 5]) / length([1, 2, 3, 4, 5])"
+},
+{
+  "node": "e",
+  "path": "/nix/store/zccz7v25vdk0vr43pmiwnw4k75bgczhr-pipeline_output/e/artifact",
+  "hash": "e",
+  "runtime": "Python",
+  "serializer": "json",
+  "class": "float",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 1.5340,
+  "source": "import numpy as np\n      float(np.array([1, 2, 3, 4, 5]).sum())"
+}
+],
+  "pipeline": "p"
+}

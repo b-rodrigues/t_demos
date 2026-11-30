@@ -1,0 +1,65 @@
+{
+  "timestamp": "20261130_105602",
+  "hash": "pq10ybjy52wqxshf6ajxgzc3a6i6lxgk",
+  "out_path": "/nix/store/pq10ybjy52wqxshf6ajxgzc3a6i6lxgk-pipeline_output",
+  "duration": 6.3312,
+  "nodes": [
+{
+  "node": "a",
+  "path": "/nix/store/pq10ybjy52wqxshf6ajxgzc3a6i6lxgk-pipeline_output/a/artifact",
+  "hash": "a",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.5983,
+  "source": "1"
+},
+{
+  "node": "b",
+  "path": "/nix/store/pq10ybjy52wqxshf6ajxgzc3a6i6lxgk-pipeline_output/b/artifact",
+  "hash": "b",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": ["a"],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.4707,
+  "source": "(a + 1)"
+},
+{
+  "node": "c",
+  "path": "/nix/store/pq10ybjy52wqxshf6ajxgzc3a6i6lxgk-pipeline_output/c/artifact",
+  "hash": "c",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": ["b"],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.3413,
+  "source": "(b + 1)"
+},
+{
+  "node": "d",
+  "path": "/nix/store/pq10ybjy52wqxshf6ajxgzc3a6i6lxgk-pipeline_output/d/artifact",
+  "hash": "d",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": ["c"],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.2127,
+  "source": "(c + 1)"
+}
+],
+  "pipeline": "p_chain"
+}
