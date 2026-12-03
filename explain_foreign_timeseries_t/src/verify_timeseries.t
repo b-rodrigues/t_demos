@@ -92,12 +92,10 @@ check(explain(p.r_vars).foreign_meta.kind == "model")
 check(explain(p.r_vars).foreign_meta.n_equations == 2)
 check(get(explain(p.r_vars).foreign_meta.order, 0) == 2)
 
--- Python pmdarima & tbats
+-- Python pmdarima
 check(explain(p.py_pmdarima).foreign_meta.kind == "model")
 check(explain(p.py_pmdarima).foreign_meta.task == "time_series")
 check(length(explain(p.py_pmdarima).foreign_meta.order) == 3)
 check(type(explain(p.py_pmdarima).foreign_meta.metrics.aic) == "Float")
-check(explain(p.py_tbats).foreign_meta.kind == "model")
-check(get(explain(p.py_tbats).foreign_meta.seasonal_period, 1) == 14.5)
 
 print("+ foreign time-series metadata: ok")

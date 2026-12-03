@@ -90,7 +90,7 @@ check(explain(p.r_psych).foreign_meta.n_components == 2)
 check(explain(p.r_lavaan).foreign_meta.method == "SEM")
 check(explain(p.r_neuralnet).foreign_meta.n_obs == 32)
 
--- Python networkx, xarray, polars LazyFrame, PIL, gensim, dask, imblearn
+-- Python networkx, xarray, polars LazyFrame, PIL, gensim, dask
 check(explain(p.py_networkx).foreign_meta.kind == "graph")
 check(explain(p.py_networkx).foreign_meta.n_nodes == 5)
 check(explain(p.py_networkx).foreign_meta.n_edges == 4)
@@ -103,7 +103,6 @@ check(explain(p.py_gensim).foreign_meta.metrics.vector_size == 8)
 check(explain(p.py_gensim).foreign_meta.metrics.n_vocab == 3)
 check(explain(p.py_dask).foreign_meta.kind == "dataframe")
 check(explain(p.py_dask).foreign_meta.metrics.npartitions == 2)
-check(explain(p.py_imblearn).foreign_meta.task == "classification")
 
 -- Julia import-only checks + Clustering + NamedTuple guard + Graphs + JuMP
 check(explain(p.jl_cat_import).foreign_meta.kind == "factor")

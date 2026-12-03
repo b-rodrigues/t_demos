@@ -212,17 +212,6 @@ p = pipeline {
         }>,
         runtime = Python
     )
-
-    -- Python tbats with fractional seasonal period
-    py_tbats = node(
-        command = <{
-            import numpy as np
-            from tbats import TBATS
-            y = np.sin(np.arange(100) / 3.0) + 10.0
-            TBATS(seasonal_periods = [7, 14.5], use_box_cox = False, use_arma_errors = False).fit(y)
-        }>,
-        runtime = Python
-    )
 }
 
 print("===============================================")

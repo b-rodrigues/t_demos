@@ -8,6 +8,7 @@ description = "End-to-end validation of explain(p.node).foreign_meta on deep lea
 packages = ["jsonlite"]
 
 [py-dependencies]
+version = "python312"
 packages = ["torch", "keras", "tensorflow", "transformers", "catboost", "numpy"]
 
 [jl-dependencies]

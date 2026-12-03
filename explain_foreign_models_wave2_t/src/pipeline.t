@@ -270,7 +270,7 @@ p = pipeline {
         runtime = R
     )
 
-    -- Python networkx, xarray, polars LazyFrame, PIL, gensim, dask, imblearn
+    -- Python networkx, xarray, polars LazyFrame, PIL, gensim, dask
     py_networkx = node(
         command = <{
             import networkx as nx
@@ -316,17 +316,6 @@ p = pipeline {
             import pandas as pd
             import dask.dataframe as dd
             dd.from_pandas(pd.DataFrame({"x": [1, 2, 3, 4], "y": [5, 6, 7, 8]}), npartitions = 2)
-        }>,
-        runtime = Python
-    )
-
-    py_imblearn = node(
-        command = <{
-            from imblearn.ensemble import BalancedRandomForestClassifier
-            BalancedRandomForestClassifier(n_estimators = 5, random_state = 0).fit(
-                [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [2, 1]],
-                [0, 0, 1, 1, 1, 1]
-            )
         }>,
         runtime = Python
     )

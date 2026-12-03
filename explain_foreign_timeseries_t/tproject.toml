@@ -8,7 +8,7 @@ description = "End-to-end test for explain(p.node).foreign_meta time-series fact
 packages = ["jsonlite", "forecast", "zoo", "rugarch", "fable", "fabletools", "tsibble", "smooth", "dlm", "vars"]
 
 [py-dependencies]
-packages = ["statsmodels", "pandas", "numpy", "pmdarima", "tbats"]
+packages = ["statsmodels", "pandas", "numpy", "pmdarima"]
 
 [jl-dependencies]
 packages = ["StateSpaceModels"]
