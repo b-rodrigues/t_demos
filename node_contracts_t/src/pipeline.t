@@ -132,6 +132,7 @@ p = pipeline {
       "unexpected"
     },
     deps = [soft_fail],
+    deserializer = ^csv,
     serializer = ^json
   )
 
@@ -157,11 +158,6 @@ res = populate_pipeline(p, build = true, verbose = 1)
 built = !is_error(res) && type(res) != "String"
 
 if (built) {
-  if (is_error(res)) {
-    print("[ERROR]", error_message(res))
-    exit(1)
-  }
-
   pipeline_copy()
 
   -- Strict contracts pass and evidence is attached to each node.
@@ -192,4 +188,7 @@ if (built) {
   check(expect_equal(nrow(read_node(p.flagged)), 10))
 
   print("✓ node_contracts_t: contract checks and evidence verified")
+} else if (is_error(res)) {
+  print("[ERROR]", error_message(res))
+  exit(1)
 }

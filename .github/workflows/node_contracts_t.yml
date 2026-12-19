@@ -92,6 +92,7 @@ jobs:
           grep -q '"status": "fail"' pipeline-output/soft_fail/evidence.json
           grep -q '"policy": "soft"' pipeline-output/soft_fail/evidence.json
           grep -q 'AssertionError' pipeline-output/soft_fail/artifact
+          grep -q '"kind":"error"' pipeline-output/soft_fail/meta
           test -f pipeline-output/clean/contract.json
           test -f pipeline-output/clean/evidence.json
           test -f pipeline-output/summary_stats/evidence.json
