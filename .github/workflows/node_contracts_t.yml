@@ -1,0 +1,102 @@
+name: Tlang E2E Test - node_contracts_t
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+  repository_dispatch:
+    types: [ trigger-demo ]
+
+jobs:
+  node-contracts-t:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./node_contracts_t
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            substituters = https://cache.nixos.org https://rstats-on-nix.cachix.org
+            trusted-public-keys = cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY= rstats-on-nix.cachix.org-1:vdiiVgocg6WeJrODIqdprZRUrhi1JzhBnXv7aWI6+F0=
+
+      - name: Setup Cachix
+        uses: cachix/cachix-action@v15
+        with:
+          name: rstats-on-nix
+
+      - name: Get T commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          REPO="${{ github.event.client_payload.repo }}"
+          SHA="${{ github.event.client_payload.sha }}"
+          if [[ -z "$SHA" || "$SHA" == "null" ]]; then
+            REPO="b-rodrigues/tlang"
+            SHA=$(gh api repos/b-rodrigues/tlang/commits/main --jq '.sha')
+            echo "No dispatch payload, falling back to tlang/main: $SHA"
+          fi
+          echo "TLANG_REPO=$REPO" >> $GITHUB_ENV
+          echo "TLANG_SHA=$SHA" >> $GITHUB_ENV
+
+      - name: Update to latest T version
+        run: |
+          nix shell "github:$TLANG_REPO/$TLANG_SHA" --command t update
+          # Ensure flake.nix points to the correct version for the build
+          if [ -f flake.nix ]; then
+            sed -i "s|t-lang.url = \"github:b-rodrigues/tlang/[^\"]*\";|t-lang.url = \"github:$TLANG_REPO/$TLANG_SHA\";|" flake.nix
+          fi
+
+      - name: Static contract check (pipeline)
+        run: |
+          nix develop --command t check --schema src/pipeline.t
+
+      - name: Static contract mismatch check (expected failure)
+        run: |
+          set +e
+          nix develop --command t check --schema src/mismatch.t > mismatch.out 2>&1
+          status=$?
+          set -e
+          cat mismatch.out
+          if [ "$status" -eq 0 ]; then
+            echo "Expected src/mismatch.t to fail static contract checks"
+            exit 1
+          fi
+          grep -q "contract_mismatch" mismatch.out
+
+      - name: Build Pipeline and verify contracts
+        run: |
+          nix develop --command t run --failfast src/pipeline.t
+
+      - name: Inspect contract evidence sidecars
+        run: |
+          echo "=== flagged warnings ==="
+          cat pipeline-output/flagged/warnings
+          echo ""
+          echo "=== flagged evidence (policy/status) ==="
+          grep -E '"policy"|"status"' pipeline-output/flagged/evidence.json | head -5
+          echo "=== clean evidence (policy/status) ==="
+          grep -E '"policy"|"status"' pipeline-output/clean/evidence.json | head -5
+          grep -q '"status": "pass"' pipeline-output/clean/evidence.json
+          grep -q '"status": "fail"' pipeline-output/flagged/evidence.json
+          grep -q '"policy": "warn"' pipeline-output/flagged/evidence.json
+          grep -q 'ContractWarning' pipeline-output/flagged/warnings
+          grep -q '"status": "fail"' pipeline-output/soft_fail/evidence.json
+          grep -q '"policy": "soft"' pipeline-output/soft_fail/evidence.json
+          grep -q 'AssertionError' pipeline-output/soft_fail/artifact
+          test -f pipeline-output/clean/contract.json
+          test -f pipeline-output/clean/evidence.json
+          test -f pipeline-output/summary_stats/evidence.json
+
+      - name: Verify provenance bundle includes contract evidence
+        run: |
+          nix develop --command t provenance --format json -o provenance.json
+          grep -q '"contract_evidence"' provenance.json

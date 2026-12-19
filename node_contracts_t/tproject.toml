@@ -1,0 +1,29 @@
+[project]
+name = "node_contracts_t"
+description = "Demonstrates node-level contracts, static schema checks, build-time verification, and evidence sidecars"
+authors = []
+
+[dependencies]
+
+[r-dependencies]
+packages = ["jsonlite"]
+
+[py-dependencies]
+version = "python314"
+packages = []
+
+[jl-dependencies]
+version = "lts"
+packages = []
+
+[additional-tools]
+packages = []
+
+[latex]
+packages = []
+
+[t]
+min_version = "0.57.0"
+
+[nixpkgs]
+date = ""

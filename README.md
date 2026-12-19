@@ -1,6 +1,6 @@
 # T Language Demos
 
-This repository contains a large collection of demonstration projects for the **T** orchestration engine. The repository currently includes 124 self-contained demos covering polyglot pipelines, serialization and model exchange, diagnostics and recovery, statistical workflows, and reproducible Quarto reporting.
+This repository contains a large collection of demonstration projects for the **T** orchestration engine. The repository currently includes 125 self-contained demos covering polyglot pipelines, serialization and model exchange, diagnostics and recovery, statistical workflows, and reproducible Quarto reporting.
 
 ## Key Features Showcased
 - **Polyglot Pipelines**: Orchestrating T, R (`rn`), Python (`pyn`), and Shell (`shn`) nodes in a single DAG.
@@ -28,7 +28,7 @@ Each subdirectory is a complete T project with its own `tproject.toml` and pipel
 ### Diagnostics, guardrails, and resilience demos
 - `data_guardrail_t`, `diff_history_t`, `drift_guardrail_t`, `diagnostics_demo_t`, `env_var_orchestration_t`, `observability_hardening_t`
 - `error_propagation_circuit_t`, `error_recovery_t`
-- `check_fix_diff_t`, `pipeline_diagnostics_test_t`
+- `check_fix_diff_t`, `pipeline_diagnostics_test_t`, `node_contracts_t`
 
 ### Data wrangling, package comparison, and visualization demos
 - `chrono_vs_lubridate_t`, `dplyr_advanced_t`, `stringr_vs_strcraft_t`, `polars_vs_t_t`, `plotting_pipeline_t`, `julia_plotting_t`
