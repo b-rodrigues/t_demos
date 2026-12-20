@@ -14,8 +14,10 @@ Demonstrates **node-level contracts and verification** in T.
   - `raw` (native T) writes `data/people.csv` as CSV under `raw_contract`.
   - `clean` (R) verifies `raw` against `raw_contract`, adds a `band` column,
     and must preserve the `raw` row count.
-  - `summary_stats` (R) verifies `clean`, aggregates by `group`, and must
-    contain only groups present in `clean`.
+  - `py_scored` (Python) verifies `clean`, computes a numeric `score` column,
+    and must preserve the `clean` row count.
+  - `jl_summary` (Julia) verifies `py_scored`, aggregates by `group`, and must
+    contain only groups present in `py_scored`.
 - A `warn` policy contract on `flagged` that records a failed output
   verification in `evidence.json` without stopping the build.
 - A `soft` policy contract on `soft_fail` that writes a `VError` artifact; the

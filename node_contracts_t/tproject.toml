@@ -10,11 +10,11 @@ packages = ["jsonlite"]
 
 [py-dependencies]
 version = "python314"
-packages = []
+packages = ["pandas"]
 
 [jl-dependencies]
 version = "lts"
-packages = []
+packages = ["DataFrames", "CSV", "JSON"]
 
 [additional-tools]
 packages = []

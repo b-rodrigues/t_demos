@@ -2,11 +2,13 @@
 --
 -- This pipeline shows how declarative contracts follow data between nodes:
 --   1. `raw` reads a CSV and declares its output shape.
---   2. `clean` checks the upstream artifact before running and declares its
+--   2. `clean` (R) checks the upstream artifact before running and declares its
 --      own output shape plus a row-count invariant.
---   3. `summary_stats` checks the clean artifact, aggregates by group, and
---      declares a keys-subset invariant against `clean`.
---   4. `flagged` declares a deliberately too-narrow contract with policy
+--   3. `py_scored` (Python) checks `clean`, adds a numeric `score` column, and
+--      preserves the row count from `clean`.
+--   4. `jl_summary` (Julia) checks `py_scored`, aggregates by `group`, and
+--      declares a keys-subset invariant against `py_scored`.
+--   5. `flagged` (R) declares a deliberately too-narrow contract with policy
 --      "warn" to show a non-blocking ContractWarning sidecar.
 --
 -- Run static checks first:
@@ -53,16 +55,45 @@ clean_contract = contract(
   policy = "strict"
 )
 
+py_scored_schema = contract(
+  columns = [
+    id: col("int", na_allowed = false, min = 1, unique = true),
+    age: col("int", na_allowed = false, min = 0, max = 120),
+    income: col("double", na_allowed = false, min = 0.0),
+    group: col("string", na_allowed = false, in_set = ["low", "mid", "high"]),
+    band: col("string", na_allowed = false, in_set = ["low", "mid", "high"]),
+    score: col("double", na_allowed = false, min = 0.0)
+  ],
+  name = "py_scored_schema",
+  policy = "strict"
+)
+
+py_scored_contract = contract(
+  columns = [
+    id: col("int", na_allowed = false, min = 1, unique = true),
+    age: col("int", na_allowed = false, min = 0, max = 120),
+    income: col("double", na_allowed = false, min = 0.0),
+    group: col("string", na_allowed = false, in_set = ["low", "mid", "high"]),
+    band: col("string", na_allowed = false, in_set = ["low", "mid", "high"]),
+    score: col("double", na_allowed = false, min = 0.0)
+  ],
+  invariants = [
+    row_count_preserved(from = clean)
+  ],
+  name = "py_scored",
+  policy = "strict"
+)
+
 summary_contract = contract(
   columns = [
     group: col("string", na_allowed = false, in_set = ["low", "mid", "high"]),
     n: col("int", na_allowed = false, min = 1),
-    avg_income: col("double", na_allowed = false, min = 0.0)
+    avg_score: col("double", na_allowed = false, min = 0.0)
   ],
   invariants = [
-    keys_subset_of(from = clean, col = "group")
+    keys_subset_of(from = py_scored, col = "group")
   ],
-  name = "income_summary",
+  name = "score_summary",
   policy = "strict"
 )
 
@@ -103,16 +134,26 @@ p = pipeline {
     out_contract = clean_contract
   )
 
-  summary_stats = rn(
+  py_scored = pyn(
     command = <{
-      means <- aggregate(income ~ group, data = clean, FUN = mean)
-      counts <- as.integer(table(clean$group)[means$group])
-      data.frame(group = means$group, n = counts, avg_income = means$income)
+clean.assign(score=(clean["income"] / 1000.0).round(2))
     }>,
     deps = [clean],
     deserializer = ^csv,
     serializer = ^csv,
     in_contract = [clean: clean_schema],
+    out_contract = py_scored_contract
+  )
+
+  jl_summary = jln(
+    command = <{
+using DataFrames, Statistics
+combine(groupby(py_scored, :group), nrow => :n, :score => mean => :avg_score)
+    }>,
+    deps = [py_scored],
+    deserializer = ^csv,
+    serializer = ^csv,
+    in_contract = [py_scored: py_scored_schema],
     out_contract = summary_contract
   )
 
@@ -160,18 +201,25 @@ built = !is_error(res) && type(res) != "String"
 if (built) {
   pipeline_copy()
 
-  -- Strict contracts pass and evidence is attached to each node.
+  -- Strict contracts pass across R -> Python -> Julia and evidence is attached.
   check(expect_equal(contract_check(read_node(p.clean), clean_contract).status, "pass"))
-  check(expect_equal(contract_check(read_node(p.summary_stats), summary_contract).status, "pass"))
+  check(expect_equal(contract_check(read_node(p.py_scored), py_scored_contract).status, "pass"))
+  check(expect_equal(contract_check(read_node(p.jl_summary), summary_contract).status, "pass"))
   check(expect_equal(nrow(read_node(p.clean)), 10))
-  check(expect_equal(nrow(read_node(p.summary_stats)), 3))
+  check(expect_equal(nrow(read_node(p.py_scored)), 10))
+  check(expect_equal(nrow(read_node(p.jl_summary)), 3))
 
   ev_clean = explain(p.clean).contract_evidence
   check(expect_equal(ev_clean.output.verification.status, "pass"))
   check(expect_equal(ev_clean.output.verification.authority, "t_verified"))
 
-  ev_summary = explain(p.summary_stats).contract_evidence
-  check(expect_equal(ev_summary.output.verification.status, "pass"))
+  ev_py = explain(p.py_scored).contract_evidence
+  check(expect_equal(ev_py.output.verification.status, "pass"))
+  check(expect_equal(ev_py.output.verification.authority, "t_verified"))
+
+  ev_jl = explain(p.jl_summary).contract_evidence
+  check(expect_equal(ev_jl.output.verification.status, "pass"))
+  check(expect_equal(ev_jl.output.verification.authority, "t_verified"))
 
   -- The soft policy records a failed verification, writes a VError artifact,
   -- and lets the downstream node recover from it.

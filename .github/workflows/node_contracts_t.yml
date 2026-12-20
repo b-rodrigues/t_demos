@@ -95,7 +95,10 @@ jobs:
           grep -q '"kind":"error"' pipeline-output/soft_fail/meta
           test -f pipeline-output/clean/contract.json
           test -f pipeline-output/clean/evidence.json
-          test -f pipeline-output/summary_stats/evidence.json
+          grep -q '"status": "pass"' pipeline-output/py_scored/evidence.json
+          grep -q '"status": "pass"' pipeline-output/jl_summary/evidence.json
+          test -f pipeline-output/py_scored/evidence.json
+          test -f pipeline-output/jl_summary/evidence.json
 
       - name: Verify provenance bundle includes contract evidence
         run: |
