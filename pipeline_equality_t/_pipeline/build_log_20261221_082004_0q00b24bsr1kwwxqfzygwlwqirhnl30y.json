@@ -1,0 +1,37 @@
+{
+  "timestamp": "20261221_082004",
+  "hash": "0q00b24bsr1kwwxqfzygwlwqirhnl30y",
+  "out_path": "/nix/store/0q00b24bsr1kwwxqfzygwlwqirhnl30y-pipeline_output",
+  "duration": 5.3914,
+  "nodes": [
+{
+  "node": "x",
+  "path": "/nix/store/0q00b24bsr1kwwxqfzygwlwqirhnl30y-pipeline_output/x/artifact",
+  "hash": "x",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.3381,
+  "source": "42"
+},
+{
+  "node": "y",
+  "path": "/nix/store/0q00b24bsr1kwwxqfzygwlwqirhnl30y-pipeline_output/y/artifact",
+  "hash": "y",
+  "runtime": "T",
+  "serializer": "default",
+  "class": "Int",
+  "dependencies": ["x"],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 0.2103,
+  "source": "(x * 2)"
+}
+],
+  "pipeline": "p"
+}

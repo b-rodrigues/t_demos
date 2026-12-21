@@ -1,0 +1,23 @@
+{
+  "timestamp": "20261221_084619",
+  "hash": "04y7zgihgg0l2nbhcy0756wa4w6fw8zm",
+  "out_path": "/nix/store/04y7zgihgg0l2nbhcy0756wa4w6fw8zm-pipeline_output",
+  "duration": 8.2129,
+  "nodes": [
+{
+  "node": "result",
+  "path": "/nix/store/04y7zgihgg0l2nbhcy0756wa4w6fw8zm-pipeline_output/result/artifact",
+  "hash": "result",
+  "runtime": "R",
+  "serializer": "json",
+  "class": "list",
+  "dependencies": [],
+  "status": "Completed",
+  "success": true,
+  "warnings": false,
+  "duration": 1.0909,
+  "source": "list(lang = \"R\")"
+}
+],
+  "pipeline": "p_fork2"
+}
